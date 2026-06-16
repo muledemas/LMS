@@ -77,4 +77,22 @@ export class PostgresLeaveRequestRepository implements LeaveRequestRepository {
     );
     return rows.map(rowToEntity);
   }
+
+  async findApprovedForEmployees(
+    employeeIds: string[],
+    from: Date,
+    to: Date,
+  ): Promise<LeaveRequest[]> {
+    if (employeeIds.length === 0) return [];
+    const { rows } = await db.query(
+      `SELECT * FROM leave_requests
+       WHERE employee_id = ANY($1)
+         AND status      = 'Approved'
+         AND start_date  <= $3
+         AND end_date    >= $2
+       ORDER BY start_date ASC`,
+      [employeeIds, from, to],
+    );
+    return rows.map(rowToEntity);
+  }
 }

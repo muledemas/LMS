@@ -18,9 +18,16 @@ import { ProcessYearEndCarryOverUseCase }     from '@application/use-cases/Proce
 import { GetLeaveBalancesUseCase }            from '@application/use-cases/GetLeaveBalances';
 import { GetLeaveTransactionsUseCase }        from '@application/use-cases/GetLeaveTransactions';
 import { CreateAccrualPolicyUseCase }         from '@application/use-cases/CreateAccrualPolicy';
+import { GetTeamCalendarUseCase }             from '@application/use-cases/GetTeamCalendar';
+import { CheckTeamCoverageUseCase }           from '@application/use-cases/CheckTeamCoverage';
+import { GetICalFeedUseCase }                 from '@application/use-cases/GetICalFeed';
+import { GetPublicHolidaysUseCase }           from '@application/use-cases/GetPublicHolidays';
+import { CreatePublicHolidayUseCase }         from '@application/use-cases/CreatePublicHoliday';
+import { PostgresPublicHolidayRepository }   from '@infrastructure/repositories/PostgresPublicHolidayRepository';
 import { createAuthRouter }                   from '@presentation/routes/auth';
 import { createLeaveRequestRouter }           from '@presentation/routes/leaveRequests';
 import { createBalanceRouter }                from '@presentation/routes/balances';
+import { createCalendarRouter }               from '@presentation/routes/calendar';
 
 export function createApp() {
   const app = express();
@@ -32,6 +39,7 @@ export function createApp() {
   const employeeRepo         = new PostgresEmployeeRepository();
   const accrualPolicyRepo    = new PostgresAccrualPolicyRepository();
   const leaveTransactionRepo = new PostgresLeaveTransactionRepository();
+  const publicHolidayRepo    = new PostgresPublicHolidayRepository();
 
   // Notification service (composite: in-app + email)
   const notifications = new CompositeNotificationService([
@@ -51,11 +59,17 @@ export function createApp() {
   const getLeaveBalances    = new GetLeaveBalancesUseCase(leaveBalanceRepo);
   const getLeaveTransactions = new GetLeaveTransactionsUseCase(leaveTransactionRepo);
   const createAccrualPolicy = new CreateAccrualPolicyUseCase(accrualPolicyRepo);
+  const getTeamCalendar       = new GetTeamCalendarUseCase(employeeRepo, leaveRequestRepo);
+  const checkTeamCoverage     = new CheckTeamCoverageUseCase(employeeRepo, leaveRequestRepo);
+  const getICalFeed           = new GetICalFeedUseCase(leaveRequestRepo);
+  const getPublicHolidays     = new GetPublicHolidaysUseCase(publicHolidayRepo);
+  const createPublicHoliday   = new CreatePublicHolidayUseCase(publicHolidayRepo);
 
   // Routes
   app.use('/api/auth',           createAuthRouter(employeeRepo));
   app.use('/api/leave-requests', createLeaveRequestRouter({ submit, approve, reject, cancel, delegate }, leaveRequestRepo));
   app.use('/api/balances',       createBalanceRouter(getLeaveBalances, getLeaveTransactions, createAccrualPolicy));
+  app.use('/api/calendar',       createCalendarRouter(getTeamCalendar, checkTeamCoverage, getICalFeed, getPublicHolidays, createPublicHoliday));
 
   // Global error handler
   app.use((_err: Error, _req: express.Request, res: express.Response, _next: express.NextFunction) => {

@@ -26,6 +26,7 @@ function makeDeps(balanceAvailable: number) {
     findById: jest.fn(),
     findByEmployee: jest.fn(),
     findPendingOlderThan: jest.fn(),
+    findApprovedForEmployees: jest.fn(),
   };
   const leaveBalanceRepo: jest.Mocked<LeaveBalanceRepository> = {
     findByEmployeeAndType: jest.fn().mockResolvedValue(makeBalance(balanceAvailable)),
@@ -38,6 +39,7 @@ function makeDeps(balanceAvailable: number) {
     ),
     findByEmail: jest.fn(),
     findAll: jest.fn(),
+    findByManagerId: jest.fn(),
   };
   const notifications: jest.Mocked<NotificationService> = { send: jest.fn() };
   return { leaveRequestRepo, leaveBalanceRepo, employeeRepo, notifications };

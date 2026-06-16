@@ -5,4 +5,5 @@ export interface LeaveRequestRepository {
   findById(id: string): Promise<LeaveRequest | null>;
   findByEmployee(employeeId: string): Promise<LeaveRequest[]>;
   findPendingOlderThan(date: Date): Promise<LeaveRequest[]>;
+  findApprovedForEmployees(employeeIds: string[], from: Date, to: Date): Promise<LeaveRequest[]>;
 }

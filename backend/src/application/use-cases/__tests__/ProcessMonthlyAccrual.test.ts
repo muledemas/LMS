@@ -32,6 +32,7 @@ function makeMocks() {
     findById: jest.fn(),
     findByEmail: jest.fn(),
     findAll: jest.fn(),
+    findByManagerId: jest.fn(),
   };
   const leaveBalanceRepo: jest.Mocked<LeaveBalanceRepository> = {
     findByEmployeeAndType: jest.fn(),

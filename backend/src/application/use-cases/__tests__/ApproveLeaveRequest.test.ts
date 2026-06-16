@@ -31,6 +31,7 @@ describe('ApproveLeaveRequestUseCase — MAT-9', () => {
       save: jest.fn(),
       findByEmployee: jest.fn(),
       findPendingOlderThan: jest.fn(),
+      findApprovedForEmployees: jest.fn(),
     };
     const leaveBalanceRepo: jest.Mocked<LeaveBalanceRepository> = {
       findByEmployeeAndType: jest.fn().mockResolvedValue(balance),
@@ -41,6 +42,7 @@ describe('ApproveLeaveRequestUseCase — MAT-9', () => {
       findById: jest.fn().mockResolvedValue(employee),
       findByEmail: jest.fn(),
       findAll: jest.fn(),
+      findByManagerId: jest.fn(),
     };
     const notifications: jest.Mocked<NotificationService> = { send: jest.fn() };
     const leaveTransactionRepo: jest.Mocked<LeaveTransactionRepository> = {
@@ -74,11 +76,12 @@ describe('ApproveLeaveRequestUseCase — MAT-9', () => {
       save: jest.fn(),
       findByEmployee: jest.fn(),
       findPendingOlderThan: jest.fn(),
+      findApprovedForEmployees: jest.fn(),
     };
     const useCase = new ApproveLeaveRequestUseCase(
       leaveRequestRepo,
       { findByEmployeeAndType: jest.fn(), findAllByEmployee: jest.fn(), save: jest.fn() },
-      { findById: jest.fn(), findByEmail: jest.fn(), findAll: jest.fn() },
+      { findById: jest.fn(), findByEmail: jest.fn(), findAll: jest.fn(), findByManagerId: jest.fn() },
       { send: jest.fn() },
       { save: jest.fn(), findByEmployee: jest.fn() },
     );

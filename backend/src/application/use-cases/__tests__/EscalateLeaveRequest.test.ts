@@ -32,11 +32,13 @@ describe('EscalateLeaveRequestUseCase — MAT-13', () => {
       save: jest.fn(),
       findById: jest.fn(),
       findByEmployee: jest.fn(),
+      findApprovedForEmployees: jest.fn(),
     };
     const employeeRepo: jest.Mocked<EmployeeRepository> = {
       findById: jest.fn().mockResolvedValue(skipLevel),
       findByEmail: jest.fn(),
       findAll: jest.fn(),
+      findByManagerId: jest.fn(),
     };
     const notifications: jest.Mocked<NotificationService> = { send: jest.fn() };
 
@@ -60,10 +62,11 @@ describe('EscalateLeaveRequestUseCase — MAT-13', () => {
       save: jest.fn(),
       findById: jest.fn(),
       findByEmployee: jest.fn(),
+      findApprovedForEmployees: jest.fn(),
     };
     const useCase = new EscalateLeaveRequestUseCase(
       leaveRequestRepo,
-      { findById: jest.fn(), findByEmail: jest.fn(), findAll: jest.fn() },
+      { findById: jest.fn(), findByEmail: jest.fn(), findAll: jest.fn(), findByManagerId: jest.fn() },
       { send: jest.fn() },
     );
 
@@ -77,10 +80,11 @@ describe('EscalateLeaveRequestUseCase — MAT-13', () => {
       save: jest.fn(),
       findById: jest.fn(),
       findByEmployee: jest.fn(),
+      findApprovedForEmployees: jest.fn(),
     };
     const useCase = new EscalateLeaveRequestUseCase(
       leaveRequestRepo,
-      { findById: jest.fn(), findByEmail: jest.fn(), findAll: jest.fn() },
+      { findById: jest.fn(), findByEmail: jest.fn(), findAll: jest.fn(), findByManagerId: jest.fn() },
       { send: jest.fn() },
     );
 

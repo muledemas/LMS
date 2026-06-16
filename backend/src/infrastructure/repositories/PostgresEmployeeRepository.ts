@@ -34,4 +34,12 @@ export class PostgresEmployeeRepository implements EmployeeRepository {
     const { rows } = await db.query('SELECT * FROM employees');
     return rows.map(rowToEmployee);
   }
+
+  async findByManagerId(managerId: string): Promise<Employee[]> {
+    const { rows } = await db.query(
+      'SELECT * FROM employees WHERE manager_id = $1',
+      [managerId],
+    );
+    return rows.map(rowToEmployee);
+  }
 }
