@@ -29,4 +29,9 @@ export class PostgresEmployeeRepository implements EmployeeRepository {
     );
     return rows.length ? rowToEmployee(rows[0]) : null;
   }
+
+  async findAll(): Promise<Employee[]> {
+    const { rows } = await db.query('SELECT * FROM employees');
+    return rows.map(rowToEmployee);
+  }
 }

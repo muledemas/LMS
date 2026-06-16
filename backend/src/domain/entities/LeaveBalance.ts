@@ -38,4 +38,17 @@ export class LeaveBalance {
     this.available += days;
     this.used       = Math.max(0, this.used - days);
   }
+
+  credit(days: number): void {
+    this.available += days;
+  }
+
+  cap(max: number): number {
+    if (this.available > max) {
+      const lost     = this.available - max;
+      this.available = max;
+      return lost;
+    }
+    return 0;
+  }
 }

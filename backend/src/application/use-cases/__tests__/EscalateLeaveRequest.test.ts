@@ -36,6 +36,7 @@ describe('EscalateLeaveRequestUseCase — MAT-13', () => {
     const employeeRepo: jest.Mocked<EmployeeRepository> = {
       findById: jest.fn().mockResolvedValue(skipLevel),
       findByEmail: jest.fn(),
+      findAll: jest.fn(),
     };
     const notifications: jest.Mocked<NotificationService> = { send: jest.fn() };
 
@@ -62,7 +63,7 @@ describe('EscalateLeaveRequestUseCase — MAT-13', () => {
     };
     const useCase = new EscalateLeaveRequestUseCase(
       leaveRequestRepo,
-      { findById: jest.fn(), findByEmail: jest.fn() },
+      { findById: jest.fn(), findByEmail: jest.fn(), findAll: jest.fn() },
       { send: jest.fn() },
     );
 
@@ -79,7 +80,7 @@ describe('EscalateLeaveRequestUseCase — MAT-13', () => {
     };
     const useCase = new EscalateLeaveRequestUseCase(
       leaveRequestRepo,
-      { findById: jest.fn(), findByEmail: jest.fn() },
+      { findById: jest.fn(), findByEmail: jest.fn(), findAll: jest.fn() },
       { send: jest.fn() },
     );
 

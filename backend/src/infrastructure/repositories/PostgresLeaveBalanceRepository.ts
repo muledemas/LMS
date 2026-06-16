@@ -22,6 +22,19 @@ export class PostgresLeaveBalanceRepository implements LeaveBalanceRepository {
     });
   }
 
+  async findAllByEmployee(employeeId: string): Promise<LeaveBalance[]> {
+    const { rows } = await db.query(
+      'SELECT * FROM leave_balances WHERE employee_id = $1',
+      [employeeId],
+    );
+    return rows.map(row => new LeaveBalance({
+      employeeId: row.employee_id as string,
+      leaveType:  row.leave_type as LeaveType,
+      available:  Number(row.available),
+      used:       Number(row.used),
+    }));
+  }
+
   async save(balance: LeaveBalance): Promise<void> {
     await db.query(
       `INSERT INTO leave_balances (employee_id, leave_type, available, used)

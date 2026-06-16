@@ -13,4 +13,5 @@ export interface Employee {
 export interface EmployeeRepository {
   findById(id: string): Promise<Employee | null>;
   findByEmail(email: string): Promise<Employee | null>;
+  findAll(): Promise<Employee[]>;
 }

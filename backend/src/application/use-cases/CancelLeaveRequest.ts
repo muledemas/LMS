@@ -1,8 +1,11 @@
+import { v4 as uuid } from 'uuid';
 import { LeaveStatus } from '@domain/value-objects/LeaveStatus';
+import { LeaveTransaction } from '@domain/entities/LeaveTransaction';
 import { LeaveRequestRepository } from '@application/ports/LeaveRequestRepository';
 import { LeaveBalanceRepository } from '@application/ports/LeaveBalanceRepository';
 import { EmployeeRepository } from '@application/ports/EmployeeRepository';
 import { NotificationService } from '@application/ports/NotificationService';
+import { LeaveTransactionRepository } from '@application/ports/LeaveTransactionRepository';
 
 export interface CancelLeaveRequestInput {
   requestId: string;
@@ -15,6 +18,7 @@ export class CancelLeaveRequestUseCase {
     private readonly leaveBalanceRepo: LeaveBalanceRepository,
     private readonly employeeRepo: EmployeeRepository,
     private readonly notifications: NotificationService,
+    private readonly leaveTransactionRepo: LeaveTransactionRepository,
   ) {}
 
   async execute(input: CancelLeaveRequestInput): Promise<void> {
@@ -43,6 +47,17 @@ export class CancelLeaveRequestUseCase {
       if (balance) {
         balance.restore(request.workingDays);
         await this.leaveBalanceRepo.save(balance);
+
+        await this.leaveTransactionRepo.save(new LeaveTransaction({
+          id:          uuid(),
+          employeeId:  request.employeeId,
+          leaveType:   request.type,
+          kind:        'credit',
+          days:        request.workingDays,
+          reason:      'Leave cancelled',
+          referenceId: request.id,
+          createdAt:   new Date(),
+        }));
       }
     }
 

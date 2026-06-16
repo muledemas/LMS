@@ -7,6 +7,7 @@ import type { LeaveRequestRepository } from '@application/ports/LeaveRequestRepo
 import type { LeaveBalanceRepository } from '@application/ports/LeaveBalanceRepository';
 import type { EmployeeRepository, Employee } from '@application/ports/EmployeeRepository';
 import type { NotificationService } from '@application/ports/NotificationService';
+import type { LeaveTransactionRepository } from '@application/ports/LeaveTransactionRepository';
 
 const employee: Employee = {
   id: 'emp-1', email: 'emp@test.com', name: 'Alice',
@@ -33,16 +34,22 @@ describe('ApproveLeaveRequestUseCase — MAT-9', () => {
     };
     const leaveBalanceRepo: jest.Mocked<LeaveBalanceRepository> = {
       findByEmployeeAndType: jest.fn().mockResolvedValue(balance),
+      findAllByEmployee: jest.fn(),
       save: jest.fn(),
     };
     const employeeRepo: jest.Mocked<EmployeeRepository> = {
       findById: jest.fn().mockResolvedValue(employee),
       findByEmail: jest.fn(),
+      findAll: jest.fn(),
     };
     const notifications: jest.Mocked<NotificationService> = { send: jest.fn() };
+    const leaveTransactionRepo: jest.Mocked<LeaveTransactionRepository> = {
+      save: jest.fn(),
+      findByEmployee: jest.fn(),
+    };
 
     const useCase = new ApproveLeaveRequestUseCase(
-      leaveRequestRepo, leaveBalanceRepo, employeeRepo, notifications,
+      leaveRequestRepo, leaveBalanceRepo, employeeRepo, notifications, leaveTransactionRepo,
     );
 
     await useCase.execute({ requestId: 'req-1', approverId: 'mgr-1' });
@@ -70,9 +77,10 @@ describe('ApproveLeaveRequestUseCase — MAT-9', () => {
     };
     const useCase = new ApproveLeaveRequestUseCase(
       leaveRequestRepo,
-      { findByEmployeeAndType: jest.fn(), save: jest.fn() },
-      { findById: jest.fn(), findByEmail: jest.fn() },
+      { findByEmployeeAndType: jest.fn(), findAllByEmployee: jest.fn(), save: jest.fn() },
+      { findById: jest.fn(), findByEmail: jest.fn(), findAll: jest.fn() },
       { send: jest.fn() },
+      { save: jest.fn(), findByEmployee: jest.fn() },
     );
 
     await expect(

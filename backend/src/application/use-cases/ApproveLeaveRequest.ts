@@ -1,8 +1,11 @@
+import { v4 as uuid } from 'uuid';
 import { LeaveStatus } from '@domain/value-objects/LeaveStatus';
+import { LeaveTransaction } from '@domain/entities/LeaveTransaction';
 import { LeaveRequestRepository } from '@application/ports/LeaveRequestRepository';
 import { LeaveBalanceRepository } from '@application/ports/LeaveBalanceRepository';
 import { EmployeeRepository } from '@application/ports/EmployeeRepository';
 import { NotificationService } from '@application/ports/NotificationService';
+import { LeaveTransactionRepository } from '@application/ports/LeaveTransactionRepository';
 
 export interface ApproveLeaveRequestInput {
   requestId: string;
@@ -15,6 +18,7 @@ export class ApproveLeaveRequestUseCase {
     private readonly leaveBalanceRepo: LeaveBalanceRepository,
     private readonly employeeRepo: EmployeeRepository,
     private readonly notifications: NotificationService,
+    private readonly leaveTransactionRepo: LeaveTransactionRepository,
   ) {}
 
   async execute(input: ApproveLeaveRequestInput): Promise<void> {
@@ -33,6 +37,17 @@ export class ApproveLeaveRequestUseCase {
 
     balance.deduct(request.workingDays);
     await this.leaveBalanceRepo.save(balance);
+
+    await this.leaveTransactionRepo.save(new LeaveTransaction({
+      id:          uuid(),
+      employeeId:  request.employeeId,
+      leaveType:   request.type,
+      kind:        'debit',
+      days:        request.workingDays,
+      reason:      'Leave approved',
+      referenceId: request.id,
+      createdAt:   new Date(),
+    }));
 
     request.transition(LeaveStatus.Approved);
     await this.leaveRequestRepo.save(request);
