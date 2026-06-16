@@ -23,22 +23,46 @@ Ticket coordination layer: [`ticket-map.json`](ticket-map.json)
 
 Every piece of work must follow the **Plan → Implement → Verify** cycle. No exceptions.
 
-### Plan
-- Read the Jira ticket (key is in `ticket-map.json`).
-- Confirm acceptance criteria before writing a single line of code.
-- For any architectural decision, write a short plan and get explicit approval before proceeding.
-- Never begin implementation without a plan on the table.
+---
 
-### Implement
-- Follow clean architecture: separate concerns across domain, application, infrastructure, and presentation layers.
-- Write the test first (TDD), then the implementation.
-- One Jira ticket = one focused branch.
+## PIV Loop Protocol
 
-### Verify
-- All tests must pass.
-- Step through each acceptance criterion from the Jira ticket and confirm it is met.
-- Run a security review on every PR that touches auth, data access, or external integrations.
-- Update documentation before marking a ticket Done.
+When working on a Jira ticket:
+
+### Plan Phase
+
+- Read the ticket description and acceptance criteria fully from the Jira API or `ticket-map.json` before doing anything else.
+- Identify every file that will need to change — list them explicitly.
+- List each change as a numbered item with a rationale (what changes, why it is needed).
+- Flag any ambiguity or missing information before proceeding — do not assume.
+- For any architectural decision (new dependency, schema change, API contract change), state the decision and wait for explicit approval.
+- **Do NOT make any code changes during this phase.**
+- Output the complete plan and wait for approval before moving to Implement.
+
+### Implement Phase
+
+- Execute the plan item by item, in the order listed.
+- After each file change, confirm the change matches the corresponding plan item.
+- Write the test before the implementation (TDD) — tests define the contract.
+- If you encounter something unexpected (missing file, conflicting logic, unclear requirement), **stop immediately and report it** — do not improvise around it.
+- One Jira ticket = one focused branch. Do not bundle unrelated changes.
+- Follow clean architecture: domain → application → infrastructure → presentation. No layer may reach past its neighbour.
+
+### Verify Phase
+
+- Run the relevant test suite (`unit`, `integration`, or `e2e` depending on the ticket scope).
+- For each acceptance criterion listed on the ticket, explicitly state:
+  - the criterion text
+  - `PASS` or `FAIL`
+  - evidence (test output, log line, or observed behaviour)
+- If **any criterion fails**, flag it clearly and do not mark the ticket complete.
+- If all criteria pass, transition the Jira ticket to `Done` via the API:
+  ```
+  POST /rest/api/3/issue/{key}/transitions
+  ```
+  Use the transition ID for `Done` (fetch available transitions first if unknown).
+- Run a security review on any PR that touches auth, data access, input validation, or external integrations.
+- Update documentation (API docs, README, or inline comment) before closing.
 
 ---
 
