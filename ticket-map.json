@@ -1,0 +1,300 @@
+{
+  "createdAt": "2026-06-16T00:00:00.000Z",
+  "project": "MAT",
+  "baseUrl": "https://mulerian-1781355351432.atlassian.net",
+  "epic": {
+    "key": "MAT-1",
+    "summary": "ELMS — Employee Leave Management System",
+    "url": "https://mulerian-1781355351432.atlassian.net/browse/MAT-1"
+  },
+  "stories": {
+    "4.1": {
+      "key": "MAT-2",
+      "title": "[4.1] Leave Request & Approval",
+      "url": "https://mulerian-1781355351432.atlassian.net/browse/MAT-2",
+      "epicKey": "MAT-1",
+      "requirements": [
+        {
+          "id": "FR-01",
+          "description": "Employees can submit leave requests specifying type, dates, and an optional note",
+          "priority": "Must Have"
+        },
+        {
+          "id": "FR-02",
+          "description": "System validates request against available balance before submission",
+          "priority": "Must Have"
+        },
+        {
+          "id": "FR-03",
+          "description": "Managers receive in-app and email notification for pending requests",
+          "priority": "Must Have"
+        },
+        {
+          "id": "FR-04",
+          "description": "Managers can approve, reject, or request clarification with a comment",
+          "priority": "Must Have"
+        },
+        {
+          "id": "FR-05",
+          "description": "Employees are notified of decision instantly via in-app and email",
+          "priority": "Must Have"
+        },
+        {
+          "id": "FR-06",
+          "description": "Employees can cancel a pending or approved future leave request",
+          "priority": "Must Have"
+        },
+        {
+          "id": "FR-07",
+          "description": "Delegation: managers can assign an alternate approver during their own absence",
+          "priority": "Should Have"
+        },
+        {
+          "id": "FR-08",
+          "description": "Escalation: requests unanswered for 48 hours auto-escalate to the skip-level manager",
+          "priority": "Should Have"
+        }
+      ],
+      "subtasks": [
+        {
+          "key": "MAT-8",
+          "url": "https://mulerian-1781355351432.atlassian.net/browse/MAT-8",
+          "acGroup": "Leave Request Flow",
+          "criterion": "Given an employee with 10 days of annual leave balance, when they submit a 5-day request, then the system creates the request in \"Pending\" state and notifies the assigned manager within 60 seconds."
+        },
+        {
+          "key": "MAT-9",
+          "url": "https://mulerian-1781355351432.atlassian.net/browse/MAT-9",
+          "acGroup": "Leave Request Flow",
+          "criterion": "Given a manager approves a request, when the approval is saved, then the employee's balance is reduced immediately and the employee receives a notification within 60 seconds."
+        },
+        {
+          "key": "MAT-10",
+          "url": "https://mulerian-1781355351432.atlassian.net/browse/MAT-10",
+          "acGroup": "Leave Request Flow",
+          "criterion": "Given an employee has 2 days remaining, when they attempt to submit a 5-day request, then the system blocks submission and displays a clear error with the current balance."
+        },
+        {
+          "key": "MAT-13",
+          "url": "https://mulerian-1781355351432.atlassian.net/browse/MAT-13",
+          "acGroup": "Escalation",
+          "criterion": "Given a leave request has been pending for 48 hours without manager action, when the escalation timer fires, then the skip-level manager receives a notification and gains approval authority."
+        }
+      ]
+    },
+    "4.2": {
+      "key": "MAT-3",
+      "title": "[4.2] Leave Balance & Accrual",
+      "url": "https://mulerian-1781355351432.atlassian.net/browse/MAT-3",
+      "epicKey": "MAT-1",
+      "requirements": [
+        {
+          "id": "FR-09",
+          "description": "System tracks balances per leave type (annual, sick, maternity/paternity, unpaid, etc.)",
+          "priority": "Must Have"
+        },
+        {
+          "id": "FR-10",
+          "description": "Accrual rules are configurable by HR per policy (monthly, annual grant, tenure-based)",
+          "priority": "Must Have"
+        },
+        {
+          "id": "FR-11",
+          "description": "Balances update in real time upon approval",
+          "priority": "Must Have"
+        },
+        {
+          "id": "FR-12",
+          "description": "Carry-over rules are enforced at year-end per configured policy",
+          "priority": "Must Have"
+        },
+        {
+          "id": "FR-13",
+          "description": "Employees can view a full transaction history of their leave usage",
+          "priority": "Should Have"
+        }
+      ],
+      "subtasks": [
+        {
+          "key": "MAT-11",
+          "url": "https://mulerian-1781355351432.atlassian.net/browse/MAT-11",
+          "acGroup": "Accrual",
+          "criterion": "Given a monthly accrual policy of 1.5 days, when the first of the month is reached, then all eligible employees' balances increase by exactly 1.5 days within the accrual processing window (≤ 1 hour after midnight)."
+        }
+      ]
+    },
+    "4.3": {
+      "key": "MAT-4",
+      "title": "[4.3] Leave Calendar & Team Visibility",
+      "url": "https://mulerian-1781355351432.atlassian.net/browse/MAT-4",
+      "epicKey": "MAT-1",
+      "requirements": [
+        {
+          "id": "FR-14",
+          "description": "Team calendar shows approved leave for all direct reports",
+          "priority": "Must Have"
+        },
+        {
+          "id": "FR-15",
+          "description": "System warns manager when a new request would drop team coverage below a configurable threshold",
+          "priority": "Should Have"
+        },
+        {
+          "id": "FR-16",
+          "description": "iCal/Google Calendar integration for syncing approved leave",
+          "priority": "Should Have"
+        },
+        {
+          "id": "FR-17",
+          "description": "Company-wide public holiday calendar is pre-loaded per locale/region",
+          "priority": "Must Have"
+        }
+      ],
+      "subtasks": []
+    },
+    "4.4": {
+      "key": "MAT-5",
+      "title": "[4.4] Policy Configuration (HR Admin)",
+      "url": "https://mulerian-1781355351432.atlassian.net/browse/MAT-5",
+      "epicKey": "MAT-1",
+      "requirements": [
+        {
+          "id": "FR-18",
+          "description": "HR can create, edit, and archive leave types with entitlement rules",
+          "priority": "Must Have"
+        },
+        {
+          "id": "FR-19",
+          "description": "Policies can be scoped by employee group (department, grade, region, contract type)",
+          "priority": "Must Have"
+        },
+        {
+          "id": "FR-20",
+          "description": "HR can manually adjust individual employee balances with a required reason log",
+          "priority": "Must Have"
+        },
+        {
+          "id": "FR-21",
+          "description": "HR can configure blackout periods during which leave of specific types cannot be taken",
+          "priority": "Should Have"
+        }
+      ],
+      "subtasks": []
+    },
+    "4.5": {
+      "key": "MAT-6",
+      "title": "[4.5] Reporting & Analytics",
+      "url": "https://mulerian-1781355351432.atlassian.net/browse/MAT-6",
+      "epicKey": "MAT-1",
+      "requirements": [
+        {
+          "id": "FR-22",
+          "description": "HR dashboard showing leave utilization, absenteeism rate, and pending approvals",
+          "priority": "Must Have"
+        },
+        {
+          "id": "FR-23",
+          "description": "Executive summary report: headcount availability forecast by department",
+          "priority": "Should Have"
+        },
+        {
+          "id": "FR-24",
+          "description": "Exportable reports in CSV and PDF",
+          "priority": "Must Have"
+        },
+        {
+          "id": "FR-25",
+          "description": "Audit log of all system actions (submissions, approvals, policy changes)",
+          "priority": "Must Have"
+        }
+      ],
+      "subtasks": [
+        {
+          "key": "MAT-12",
+          "url": "https://mulerian-1781355351432.atlassian.net/browse/MAT-12",
+          "acGroup": "Reporting",
+          "criterion": "Given an HR Admin requests a leave utilization report for a date range, when the report is generated, then it is available for download within 30 seconds and reflects all approved leave within that range with zero discrepancy."
+        }
+      ]
+    },
+    "4.6": {
+      "key": "MAT-7",
+      "title": "[4.6] Integrations",
+      "url": "https://mulerian-1781355351432.atlassian.net/browse/MAT-7",
+      "epicKey": "MAT-1",
+      "requirements": [
+        {
+          "id": "FR-26",
+          "description": "SSO integration (SAML 2.0 / OIDC) with company identity provider",
+          "priority": "Must Have"
+        },
+        {
+          "id": "FR-27",
+          "description": "HRIS sync (e.g., Workday, BambooHR) for employee data and org structure",
+          "priority": "Must Have"
+        },
+        {
+          "id": "FR-28",
+          "description": "Payroll export: approved unpaid leave and salary deductions flagged for payroll",
+          "priority": "Should Have"
+        },
+        {
+          "id": "FR-29",
+          "description": "Slack / Teams bot: approve requests and check balance without opening a browser",
+          "priority": "Could Have"
+        }
+      ],
+      "subtasks": []
+    }
+  },
+  "subtasks": [
+    {
+      "key": "MAT-8",
+      "url": "https://mulerian-1781355351432.atlassian.net/browse/MAT-8",
+      "acGroup": "Leave Request Flow",
+      "parentKey": "MAT-2",
+      "parentSection": "4.1",
+      "criterion": "Given an employee with 10 days of annual leave balance, when they submit a 5-day request, then the system creates the request in \"Pending\" state and notifies the assigned manager within 60 seconds."
+    },
+    {
+      "key": "MAT-9",
+      "url": "https://mulerian-1781355351432.atlassian.net/browse/MAT-9",
+      "acGroup": "Leave Request Flow",
+      "parentKey": "MAT-2",
+      "parentSection": "4.1",
+      "criterion": "Given a manager approves a request, when the approval is saved, then the employee's balance is reduced immediately and the employee receives a notification within 60 seconds."
+    },
+    {
+      "key": "MAT-10",
+      "url": "https://mulerian-1781355351432.atlassian.net/browse/MAT-10",
+      "acGroup": "Leave Request Flow",
+      "parentKey": "MAT-2",
+      "parentSection": "4.1",
+      "criterion": "Given an employee has 2 days remaining, when they attempt to submit a 5-day request, then the system blocks submission and displays a clear error with the current balance."
+    },
+    {
+      "key": "MAT-11",
+      "url": "https://mulerian-1781355351432.atlassian.net/browse/MAT-11",
+      "acGroup": "Accrual",
+      "parentKey": "MAT-3",
+      "parentSection": "4.2",
+      "criterion": "Given a monthly accrual policy of 1.5 days, when the first of the month is reached, then all eligible employees' balances increase by exactly 1.5 days within the accrual processing window (≤ 1 hour after midnight)."
+    },
+    {
+      "key": "MAT-12",
+      "url": "https://mulerian-1781355351432.atlassian.net/browse/MAT-12",
+      "acGroup": "Reporting",
+      "parentKey": "MAT-6",
+      "parentSection": "4.5",
+      "criterion": "Given an HR Admin requests a leave utilization report for a date range, when the report is generated, then it is available for download within 30 seconds and reflects all approved leave within that range with zero discrepancy."
+    },
+    {
+      "key": "MAT-13",
+      "url": "https://mulerian-1781355351432.atlassian.net/browse/MAT-13",
+      "acGroup": "Escalation",
+      "parentKey": "MAT-2",
+      "parentSection": "4.1",
+      "criterion": "Given a leave request has been pending for 48 hours without manager action, when the escalation timer fires, then the skip-level manager receives a notification and gains approval authority."
+    }
+  ]
+}
