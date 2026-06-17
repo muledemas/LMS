@@ -5,14 +5,15 @@ import { LeaveType } from '@domain/value-objects/LeaveType';
 import type { EmployeeRepository, Employee } from '@application/ports/EmployeeRepository';
 import type { LeaveRequestRepository } from '@application/ports/LeaveRequestRepository';
 
+const nullGroups = { department: null, grade: null, region: null, contractType: null };
 const requester: Employee = {
   id: 'emp-1', email: 'a@t.com', name: 'Alice',
-  role: 'Employee', managerId: 'mgr-1', skipLevelId: 'skip-1', passwordHash: 'x',
+  role: 'Employee', managerId: 'mgr-1', skipLevelId: 'skip-1', passwordHash: 'x', ...nullGroups,
 };
 const teamMates: Employee[] = [
-  { id: 'emp-2', email: 'b@t.com', name: 'Bob',   role: 'Employee', managerId: 'mgr-1', skipLevelId: 'skip-1', passwordHash: 'x' },
-  { id: 'emp-3', email: 'c@t.com', name: 'Carol', role: 'Employee', managerId: 'mgr-1', skipLevelId: 'skip-1', passwordHash: 'x' },
-  { id: 'emp-4', email: 'd@t.com', name: 'Dave',  role: 'Employee', managerId: 'mgr-1', skipLevelId: 'skip-1', passwordHash: 'x' },
+  { id: 'emp-2', email: 'b@t.com', name: 'Bob',   role: 'Employee', managerId: 'mgr-1', skipLevelId: 'skip-1', passwordHash: 'x', ...nullGroups },
+  { id: 'emp-3', email: 'c@t.com', name: 'Carol', role: 'Employee', managerId: 'mgr-1', skipLevelId: 'skip-1', passwordHash: 'x', ...nullGroups },
+  { id: 'emp-4', email: 'd@t.com', name: 'Dave',  role: 'Employee', managerId: 'mgr-1', skipLevelId: 'skip-1', passwordHash: 'x', ...nullGroups },
 ];
 
 function makeApprovedLeave(employeeId: string, start: string, end: string): LeaveRequest {
@@ -25,7 +26,7 @@ function makeApprovedLeave(employeeId: string, start: string, end: string): Leav
 
 function makeMocks() {
   const employeeRepo: jest.Mocked<EmployeeRepository> = {
-    findById: jest.fn(), findByEmail: jest.fn(), findAll: jest.fn(), findByManagerId: jest.fn(),
+    findById: jest.fn(), findByEmail: jest.fn(), findAll: jest.fn(), findByManagerId: jest.fn(), findByExternalId: jest.fn(), upsertFromHRIS: jest.fn(),
   };
   const leaveRequestRepo: jest.Mocked<LeaveRequestRepository> = {
     save: jest.fn(), findById: jest.fn(), findByEmployee: jest.fn(),

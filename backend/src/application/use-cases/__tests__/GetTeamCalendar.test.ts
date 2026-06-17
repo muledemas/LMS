@@ -8,10 +8,12 @@ import type { LeaveRequestRepository } from '@application/ports/LeaveRequestRepo
 const emp1: Employee = {
   id: 'emp-1', email: 'a@t.com', name: 'Alice',
   role: 'Employee', managerId: 'mgr-1', skipLevelId: 'skip-1', passwordHash: 'x',
+  department: null, grade: null, region: null, contractType: null,
 };
 const emp2: Employee = {
   id: 'emp-2', email: 'b@t.com', name: 'Charlie',
   role: 'Employee', managerId: 'mgr-1', skipLevelId: 'skip-1', passwordHash: 'x',
+  department: null, grade: null, region: null, contractType: null,
 };
 
 const approvedLeave = new LeaveRequest({
@@ -24,7 +26,7 @@ const approvedLeave = new LeaveRequest({
 
 function makeMocks() {
   const employeeRepo: jest.Mocked<EmployeeRepository> = {
-    findById: jest.fn(), findByEmail: jest.fn(), findAll: jest.fn(), findByManagerId: jest.fn(),
+    findById: jest.fn(), findByEmail: jest.fn(), findAll: jest.fn(), findByManagerId: jest.fn(), findByExternalId: jest.fn(), upsertFromHRIS: jest.fn(),
   };
   const leaveRequestRepo: jest.Mocked<LeaveRequestRepository> = {
     save: jest.fn(), findById: jest.fn(), findByEmployee: jest.fn(),

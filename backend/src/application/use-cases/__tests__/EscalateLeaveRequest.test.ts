@@ -9,6 +9,7 @@ import type { NotificationService } from '@application/ports/NotificationService
 const skipLevel: Employee = {
   id: 'skip-1', email: 'skip@test.com', name: 'Carol',
   role: 'Manager', managerId: null, skipLevelId: null, passwordHash: 'x',
+  department: null, grade: null, region: null, contractType: null,
 };
 
 function makeOldRequest(): LeaveRequest {
@@ -38,7 +39,7 @@ describe('EscalateLeaveRequestUseCase — MAT-13', () => {
       findById: jest.fn().mockResolvedValue(skipLevel),
       findByEmail: jest.fn(),
       findAll: jest.fn(),
-      findByManagerId: jest.fn(),
+      findByManagerId: jest.fn(), findByExternalId: jest.fn(), upsertFromHRIS: jest.fn(),
     };
     const notifications: jest.Mocked<NotificationService> = { send: jest.fn() };
 
@@ -66,7 +67,7 @@ describe('EscalateLeaveRequestUseCase — MAT-13', () => {
     };
     const useCase = new EscalateLeaveRequestUseCase(
       leaveRequestRepo,
-      { findById: jest.fn(), findByEmail: jest.fn(), findAll: jest.fn(), findByManagerId: jest.fn() },
+      { findById: jest.fn(), findByEmail: jest.fn(), findAll: jest.fn(), findByManagerId: jest.fn(), findByExternalId: jest.fn(), upsertFromHRIS: jest.fn() },
       { send: jest.fn() },
     );
 
@@ -84,7 +85,7 @@ describe('EscalateLeaveRequestUseCase — MAT-13', () => {
     };
     const useCase = new EscalateLeaveRequestUseCase(
       leaveRequestRepo,
-      { findById: jest.fn(), findByEmail: jest.fn(), findAll: jest.fn(), findByManagerId: jest.fn() },
+      { findById: jest.fn(), findByEmail: jest.fn(), findAll: jest.fn(), findByManagerId: jest.fn(), findByExternalId: jest.fn(), upsertFromHRIS: jest.fn() },
       { send: jest.fn() },
     );
 
