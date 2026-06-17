@@ -6,6 +6,8 @@ import { LeaveBalanceRepository } from '@application/ports/LeaveBalanceRepositor
 import { EmployeeRepository } from '@application/ports/EmployeeRepository';
 import { NotificationService } from '@application/ports/NotificationService';
 import { LeaveTransactionRepository } from '@application/ports/LeaveTransactionRepository';
+import { AuditLogRepository } from '@application/ports/AuditLogRepository';
+import { AuditLog } from '@domain/entities/AuditLog';
 
 export interface ApproveLeaveRequestInput {
   requestId: string;
@@ -19,6 +21,7 @@ export class ApproveLeaveRequestUseCase {
     private readonly employeeRepo: EmployeeRepository,
     private readonly notifications: NotificationService,
     private readonly leaveTransactionRepo: LeaveTransactionRepository,
+    private readonly auditLogRepo?: AuditLogRepository,
   ) {}
 
   async execute(input: ApproveLeaveRequestInput): Promise<void> {
@@ -55,14 +58,21 @@ export class ApproveLeaveRequestUseCase {
     const employee = await this.employeeRepo.findById(request.employeeId);
     if (!employee) throw new Error('Employee not found');
 
-    // FR-05: notify employee synchronously
-    await this.notifications.send({
+    // FR-05: notify employee (best-effort — SMTP failure must not block the approval)
+    void this.notifications.send({
       recipientId:    employee.id,
       recipientEmail: employee.email,
       type:           'leave_approved',
       subject:        'Your leave request has been approved',
       body:           `Your ${request.type} leave request from ${request.startDate.toDateString()} to ${request.endDate.toDateString()} has been approved.`,
       referenceId:    request.id,
-    });
+    }).catch(err => console.error('[notifications] leave_approved failed:', (err as Error).message));
+
+    void this.auditLogRepo?.save(new AuditLog({
+      id: uuid(), actorId: input.approverId, action: 'leave_approved',
+      entityType: 'LeaveRequest', entityId: request.id,
+      metadata: { employeeId: request.employeeId, leaveType: request.type },
+      createdAt: new Date(),
+    }));
   }
 }

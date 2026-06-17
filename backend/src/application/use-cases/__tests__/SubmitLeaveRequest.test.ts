@@ -5,15 +5,19 @@ import type { LeaveRequestRepository } from '@application/ports/LeaveRequestRepo
 import type { LeaveBalanceRepository } from '@application/ports/LeaveBalanceRepository';
 import type { EmployeeRepository, Employee } from '@application/ports/EmployeeRepository';
 import type { NotificationService } from '@application/ports/NotificationService';
+import type { BlackoutPeriodRepository } from '@application/ports/BlackoutPeriodRepository';
 import { LeaveBalance } from '@domain/entities/LeaveBalance';
+import { BlackoutPeriod } from '@domain/entities/BlackoutPeriod';
 
 const employee: Employee = {
   id: 'emp-1', email: 'emp@test.com', name: 'Alice',
   role: 'Employee', managerId: 'mgr-1', skipLevelId: 'skip-1', passwordHash: 'x',
+  department: null, grade: null, region: null, contractType: null,
 };
 const manager: Employee = {
   id: 'mgr-1', email: 'mgr@test.com', name: 'Bob',
   role: 'Manager', managerId: null, skipLevelId: null, passwordHash: 'x',
+  department: null, grade: null, region: null, contractType: null,
 };
 
 function makeBalance(available: number) {
@@ -39,10 +43,15 @@ function makeDeps(balanceAvailable: number) {
     ),
     findByEmail: jest.fn(),
     findAll: jest.fn(),
-    findByManagerId: jest.fn(),
+    findByManagerId: jest.fn(), findByExternalId: jest.fn(), upsertFromHRIS: jest.fn(),
   };
   const notifications: jest.Mocked<NotificationService> = { send: jest.fn() };
-  return { leaveRequestRepo, leaveBalanceRepo, employeeRepo, notifications };
+  const blackoutPeriodRepo: jest.Mocked<BlackoutPeriodRepository> = {
+    findOverlapping: jest.fn().mockResolvedValue([]),
+    findAll: jest.fn(),
+    save: jest.fn(),
+  };
+  return { leaveRequestRepo, leaveBalanceRepo, employeeRepo, notifications, blackoutPeriodRepo };
 }
 
 const nextYear = new Date().getFullYear() + 1;
@@ -55,6 +64,7 @@ describe('SubmitLeaveRequestUseCase', () => {
     const deps = makeDeps(10);
     const useCase = new SubmitLeaveRequestUseCase(
       deps.leaveRequestRepo, deps.leaveBalanceRepo, deps.employeeRepo, deps.notifications,
+      deps.blackoutPeriodRepo,
     );
 
     const { request } = await useCase.execute({
@@ -73,6 +83,7 @@ describe('SubmitLeaveRequestUseCase', () => {
     const deps = makeDeps(2);
     const useCase = new SubmitLeaveRequestUseCase(
       deps.leaveRequestRepo, deps.leaveBalanceRepo, deps.employeeRepo, deps.notifications,
+      deps.blackoutPeriodRepo,
     );
 
     await expect(
@@ -81,5 +92,27 @@ describe('SubmitLeaveRequestUseCase', () => {
 
     expect(deps.leaveRequestRepo.save).not.toHaveBeenCalled();
     expect(deps.notifications.send).not.toHaveBeenCalled();
+  });
+
+  // FR-20: blackout period blocking
+  it('blocks submission when a blackout period overlaps the requested dates (FR-20)', async () => {
+    const deps = makeDeps(10);
+    const blackout = new BlackoutPeriod({
+      id: 'bo-1', leaveType: null,
+      startDate: new Date(startDate), endDate: new Date(endDate),
+      reason: 'Year-end freeze',
+    });
+    deps.blackoutPeriodRepo.findOverlapping.mockResolvedValue([blackout]);
+
+    const useCase = new SubmitLeaveRequestUseCase(
+      deps.leaveRequestRepo, deps.leaveBalanceRepo, deps.employeeRepo, deps.notifications,
+      deps.blackoutPeriodRepo,
+    );
+
+    await expect(
+      useCase.execute({ employeeId: 'emp-1', type: LeaveType.Annual, startDate, endDate }),
+    ).rejects.toThrow('blackout');
+
+    expect(deps.leaveRequestRepo.save).not.toHaveBeenCalled();
   });
 });

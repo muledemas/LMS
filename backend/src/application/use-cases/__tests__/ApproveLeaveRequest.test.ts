@@ -12,6 +12,7 @@ import type { LeaveTransactionRepository } from '@application/ports/LeaveTransac
 const employee: Employee = {
   id: 'emp-1', email: 'emp@test.com', name: 'Alice',
   role: 'Employee', managerId: 'mgr-1', skipLevelId: 'skip-1', passwordHash: 'x',
+  department: null, grade: null, region: null, contractType: null,
 };
 
 const now = new Date();
@@ -42,7 +43,7 @@ describe('ApproveLeaveRequestUseCase — MAT-9', () => {
       findById: jest.fn().mockResolvedValue(employee),
       findByEmail: jest.fn(),
       findAll: jest.fn(),
-      findByManagerId: jest.fn(),
+      findByManagerId: jest.fn(), findByExternalId: jest.fn(), upsertFromHRIS: jest.fn(),
     };
     const notifications: jest.Mocked<NotificationService> = { send: jest.fn() };
     const leaveTransactionRepo: jest.Mocked<LeaveTransactionRepository> = {
@@ -81,7 +82,7 @@ describe('ApproveLeaveRequestUseCase — MAT-9', () => {
     const useCase = new ApproveLeaveRequestUseCase(
       leaveRequestRepo,
       { findByEmployeeAndType: jest.fn(), findAllByEmployee: jest.fn(), save: jest.fn() },
-      { findById: jest.fn(), findByEmail: jest.fn(), findAll: jest.fn(), findByManagerId: jest.fn() },
+      { findById: jest.fn(), findByEmail: jest.fn(), findAll: jest.fn(), findByManagerId: jest.fn(), findByExternalId: jest.fn(), upsertFromHRIS: jest.fn() },
       { send: jest.fn() },
       { save: jest.fn(), findByEmployee: jest.fn() },
     );

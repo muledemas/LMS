@@ -7,6 +7,9 @@ import { LeaveRequestRepository } from '@application/ports/LeaveRequestRepositor
 import { LeaveBalanceRepository } from '@application/ports/LeaveBalanceRepository';
 import { EmployeeRepository } from '@application/ports/EmployeeRepository';
 import { NotificationService } from '@application/ports/NotificationService';
+import { BlackoutPeriodRepository } from '@application/ports/BlackoutPeriodRepository';
+import { AuditLogRepository } from '@application/ports/AuditLogRepository';
+import { AuditLog } from '@domain/entities/AuditLog';
 
 export interface SubmitLeaveRequestInput {
   employeeId: string;
@@ -26,6 +29,8 @@ export class SubmitLeaveRequestUseCase {
     private readonly leaveBalanceRepo: LeaveBalanceRepository,
     private readonly employeeRepo: EmployeeRepository,
     private readonly notifications: NotificationService,
+    private readonly blackoutPeriodRepo: BlackoutPeriodRepository,
+    private readonly auditLogRepo?: AuditLogRepository,
   ) {}
 
   async execute(input: SubmitLeaveRequestInput): Promise<SubmitLeaveRequestOutput> {
@@ -35,6 +40,15 @@ export class SubmitLeaveRequestUseCase {
     if (!employee.skipLevelId) throw new Error('Employee has no skip-level manager configured');
 
     const dateRange = new DateRange(input.startDate, input.endDate);
+
+    const blackouts = await this.blackoutPeriodRepo.findOverlapping(
+      input.type, input.startDate, input.endDate,
+    );
+    if (blackouts.length > 0) {
+      throw new Error(
+        `Leave request overlaps a blackout period: "${blackouts[0].reason}"`,
+      );
+    }
 
     const balance = await this.leaveBalanceRepo.findByEmployeeAndType(
       input.employeeId,
@@ -69,15 +83,22 @@ export class SubmitLeaveRequestUseCase {
 
     await this.leaveRequestRepo.save(request);
 
-    // FR-03: notify manager synchronously
-    await this.notifications.send({
+    // FR-03: notify manager (best-effort — SMTP failure must not block the submission)
+    void this.notifications.send({
       recipientId:    manager.id,
       recipientEmail: manager.email,
       type:           'leave_submitted',
       subject:        `Leave request from ${employee.name}`,
       body:           `${employee.name} has submitted a ${input.type} leave request from ${input.startDate.toDateString()} to ${input.endDate.toDateString()} (${dateRange.workingDays} working days).`,
       referenceId:    request.id,
-    });
+    }).catch(err => console.error('[notifications] leave_submitted failed:', (err as Error).message));
+
+    void this.auditLogRepo?.save(new AuditLog({
+      id: uuid(), actorId: input.employeeId, action: 'leave_submitted',
+      entityType: 'LeaveRequest', entityId: request.id,
+      metadata: { leaveType: input.type, workingDays: dateRange.workingDays },
+      createdAt: now,
+    }));
 
     return { request };
   }
