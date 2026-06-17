@@ -1,0 +1,23 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(powershell -Command \"Start-Process 'C:\\\\Program Files\\\\Docker\\\\Docker\\\\Docker Desktop.exe'\")",
+      "Bash(sleep 8 && cat /tmp/backend.log 2>&1)",
+      "Read(//tmp/**)",
+      "Bash(curl -s http://localhost:3001/api/policy/leave-types)",
+      "Bash(curl -s http://localhost:3000/)",
+      "Bash(curl -si http://localhost:3000/)",
+      "Bash(curl -s http://localhost:3001/api/auth/login -X POST -H \"Content-Type: application/json\" -d '{\"email\":\"x@x.com\",\"password\":\"y\"}')",
+      "Bash(DATABASE_URL=\"postgres://lms:lms_pass@localhost:5432/lms\" NODE_OPTIONS=\"--use-system-ca\" npx playwright test)",
+      "Bash(docker exec *)",
+      "Bash(pkill -f \"ts-node.*server.ts\")",
+      "Bash(NODE_OPTIONS=\"--use-system-ca\" npm run dev)",
+      "Bash(echo \"PID: $!\")",
+      "Bash(netstat -ano)",
+      "Bash(taskkill /F /PID 18764)",
+      "Bash(cmd //c \"taskkill /F /PID 18764\")",
+      "Bash(echo \"Backend PID: $!\")",
+      "Bash(awk '{print $5}')"
+    ]
+  }
+}

@@ -34,5 +34,8 @@ coverage/
 frontend/coverage/
 backend/coverage/
 
+# Claude Code — local-only permission overrides (personal, not shared)
+.claude/settings.local.json
+
 # Misc
 *.tsbuildinfo

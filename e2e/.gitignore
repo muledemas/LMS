@@ -1,0 +1,6 @@
+# Generated Playwright outputs
+playwright-report/
+test-results/
+
+# Auth state files contain JWT tokens — never commit
+.auth/
