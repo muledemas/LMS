@@ -3,12 +3,14 @@ import { authenticate, requireRole, AuthRequest } from '@presentation/middleware
 import { GetLeaveBalancesUseCase } from '@application/use-cases/GetLeaveBalances';
 import { GetLeaveTransactionsUseCase } from '@application/use-cases/GetLeaveTransactions';
 import { CreateAccrualPolicyUseCase } from '@application/use-cases/CreateAccrualPolicy';
+import { AdjustLeaveBalanceUseCase } from '@application/use-cases/AdjustLeaveBalance';
 import { LeaveType, ALL_LEAVE_TYPES } from '@domain/value-objects/LeaveType';
 
 export function createBalanceRouter(
   getLeaveBalances: GetLeaveBalancesUseCase,
   getLeaveTransactions: GetLeaveTransactionsUseCase,
   createAccrualPolicy: CreateAccrualPolicyUseCase,
+  adjustLeaveBalance: AdjustLeaveBalanceUseCase,
 ): Router {
   const router = Router();
 
@@ -71,6 +73,45 @@ export function createBalanceRouter(
           effectiveFrom: new Date(effectiveFrom),
         });
         res.status(201).json({ id: policy.id });
+      } catch (err) {
+        next(err);
+      }
+    },
+  );
+
+  // FR-16: HR Admin manually adjusts employee balance
+  router.post(
+    '/adjust',
+    authenticate,
+    requireRole('HRAdmin', 'SuperAdmin'),
+    async (req: AuthRequest, res: Response, next: NextFunction) => {
+      try {
+        const { employeeId, leaveType, adjustmentDays, reason } = req.body as {
+          employeeId: string;
+          leaveType: LeaveType;
+          adjustmentDays: number;
+          reason: string;
+        };
+
+        if (!employeeId || typeof employeeId !== 'string') {
+          res.status(400).json({ error: 'employeeId is required' });
+          return;
+        }
+        if (!ALL_LEAVE_TYPES.includes(leaveType)) {
+          res.status(400).json({ error: `Invalid leaveType. Must be one of: ${ALL_LEAVE_TYPES.join(', ')}` });
+          return;
+        }
+        if (typeof adjustmentDays !== 'number' || adjustmentDays === 0) {
+          res.status(400).json({ error: 'adjustmentDays must be a non-zero number' });
+          return;
+        }
+        if (!reason || typeof reason !== 'string') {
+          res.status(400).json({ error: 'reason is required' });
+          return;
+        }
+
+        const balance = await adjustLeaveBalance.execute({ employeeId, leaveType, adjustmentDays, reason });
+        res.json({ leaveType: balance.leaveType, available: balance.available, used: balance.used });
       } catch (err) {
         next(err);
       }

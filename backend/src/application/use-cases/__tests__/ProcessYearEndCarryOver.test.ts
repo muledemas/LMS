@@ -10,6 +10,7 @@ import type { EmployeeRepository, Employee } from '@application/ports/EmployeeRe
 const emp: Employee = {
   id: 'emp-1', email: 'e@e.com', name: 'Alice',
   role: 'Employee', managerId: 'mgr-1', skipLevelId: null, passwordHash: 'x',
+  department: null, grade: null, region: null, contractType: null,
 };
 
 const policyWithCap = new AccrualPolicy({
@@ -32,7 +33,7 @@ function makeMocks() {
     findById: jest.fn(),
     findByEmail: jest.fn(),
     findAll: jest.fn(),
-    findByManagerId: jest.fn(),
+    findByManagerId: jest.fn(), findByExternalId: jest.fn(), upsertFromHRIS: jest.fn(),
   };
   const leaveBalanceRepo: jest.Mocked<LeaveBalanceRepository> = {
     findByEmployeeAndType: jest.fn(),

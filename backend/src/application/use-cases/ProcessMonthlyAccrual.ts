@@ -25,6 +25,11 @@ export class ProcessMonthlyAccrualUseCase {
 
     for (const policy of monthly) {
       for (const employee of employees) {
+        if (policy.scopeDepartment && employee.department !== policy.scopeDepartment) continue;
+        if (policy.scopeGrade      && employee.grade      !== policy.scopeGrade)      continue;
+        if (policy.scopeRegion     && employee.region     !== policy.scopeRegion)     continue;
+        if (policy.scopeContractType && employee.contractType !== policy.scopeContractType) continue;
+
         let balance = await this.leaveBalanceRepo.findByEmployeeAndType(
           employee.id, policy.leaveType,
         );

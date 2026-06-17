@@ -10,6 +10,7 @@ import type { EmployeeRepository, Employee } from '@application/ports/EmployeeRe
 const emp: Employee = {
   id: 'emp-1', email: 'e@e.com', name: 'Alice',
   role: 'Employee', managerId: 'mgr-1', skipLevelId: null, passwordHash: 'x',
+  department: 'Engineering', grade: null, region: null, contractType: null,
 };
 
 const monthlyPolicy = new AccrualPolicy({
@@ -32,7 +33,7 @@ function makeMocks() {
     findById: jest.fn(),
     findByEmail: jest.fn(),
     findAll: jest.fn(),
-    findByManagerId: jest.fn(),
+    findByManagerId: jest.fn(), findByExternalId: jest.fn(), upsertFromHRIS: jest.fn(),
   };
   const leaveBalanceRepo: jest.Mocked<LeaveBalanceRepository> = {
     findByEmployeeAndType: jest.fn(),
@@ -121,5 +122,47 @@ describe('ProcessMonthlyAccrualUseCase — MAT-11', () => {
     await useCase.execute(new Date('2025-02-01'));
 
     expect(leaveBalanceRepo.save).not.toHaveBeenCalled();
+  });
+
+  it('skips employees whose group does not match policy scope (FR-19)', async () => {
+    const { accrualPolicyRepo, employeeRepo, leaveBalanceRepo, leaveTransactionRepo } = makeMocks();
+    const scopedPolicy = new AccrualPolicy({
+      id: 'pol-4', leaveType: LeaveType.Annual, accrualType: 'monthly',
+      amountDays: 1.5, carryOverMax: null, effectiveFrom: new Date('2024-01-01'), active: true,
+      scopeDepartment: 'Finance',
+    });
+
+    accrualPolicyRepo.findAllActive.mockResolvedValue([scopedPolicy]);
+    // emp has department='Engineering', policy requires 'Finance' — should be skipped
+    employeeRepo.findAll.mockResolvedValue([emp]);
+
+    const useCase = new ProcessMonthlyAccrualUseCase(
+      accrualPolicyRepo, employeeRepo, leaveBalanceRepo, leaveTransactionRepo,
+    );
+    await useCase.execute(new Date('2025-02-01'));
+
+    expect(leaveBalanceRepo.save).not.toHaveBeenCalled();
+  });
+
+  it('credits all employees when policy has no scope constraint', async () => {
+    const { accrualPolicyRepo, employeeRepo, leaveBalanceRepo, leaveTransactionRepo } = makeMocks();
+    const unscopedPolicy = new AccrualPolicy({
+      id: 'pol-5', leaveType: LeaveType.Annual, accrualType: 'monthly',
+      amountDays: 1.5, carryOverMax: null, effectiveFrom: new Date('2024-01-01'), active: true,
+    });
+    const balance = new LeaveBalance({ employeeId: 'emp-1', leaveType: LeaveType.Annual, available: 0, used: 0 });
+
+    accrualPolicyRepo.findAllActive.mockResolvedValue([unscopedPolicy]);
+    employeeRepo.findAll.mockResolvedValue([emp]);
+    leaveBalanceRepo.findByEmployeeAndType.mockResolvedValue(balance);
+    leaveBalanceRepo.save.mockResolvedValue(undefined);
+    leaveTransactionRepo.save.mockResolvedValue(undefined);
+
+    const useCase = new ProcessMonthlyAccrualUseCase(
+      accrualPolicyRepo, employeeRepo, leaveBalanceRepo, leaveTransactionRepo,
+    );
+    await useCase.execute(new Date('2025-02-01'));
+
+    expect(leaveBalanceRepo.save).toHaveBeenCalledTimes(1);
   });
 });
